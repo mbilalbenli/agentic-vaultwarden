@@ -374,7 +374,7 @@ async fn authorize_inject(
                 .find(|g| g.revoked == 0 && g.expires_at_unix_ms > now);
 
             let Some(grant) = active_grant else {
-                let _ = diesel::sql_query(
+                let _res = diesel::sql_query(
                     "INSERT INTO agentic_event (id, agent_id, grant_id, item_id, field, scope, decision, created_at_unix_ms) VALUES (?, ?, NULL, ?, ?, ?, 'denied', ?)"
                 )
                 .bind::<Text, _>(&ev_c)
