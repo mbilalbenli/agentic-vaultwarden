@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS agentic_event;
+DROP TABLE IF EXISTS agent_grant;
+DROP TABLE IF EXISTS agent;

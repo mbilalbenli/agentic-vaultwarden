@@ -174,6 +174,9 @@ impl Fairing for Cors {
     }
 
     async fn on_response<'r>(&self, request: &'r Request<'_>, response: &mut Response<'r>) {
+        if request.uri().path().as_str().starts_with(&format!("{}/api/agentic", CONFIG.domain_path())) {
+            return;
+        }
         let req_headers = request.headers();
         // The admin panel authenticates with a cookie, so the SSO provider's pages must not reach it
         let allow_sso = !request.uri().path().as_str().starts_with(&format!("{}/admin", CONFIG.domain_path()));

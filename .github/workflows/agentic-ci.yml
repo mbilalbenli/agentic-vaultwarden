@@ -1,0 +1,35 @@
+name: Agentic Vaultwarden CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-sqlite:
+    name: Build & Test (SQLite + /api/agentic)
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install SQLite & OpenSSL dev headers
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev libssl-dev pkg-config
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run agentic dual-key & loopback guard tests
+        run: cargo test --features sqlite agentic -- --nocapture
+
+      - name: Check release-like compilation (SQLite)
+        run: cargo check --features sqlite
