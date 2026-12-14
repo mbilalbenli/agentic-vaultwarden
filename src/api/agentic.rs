@@ -220,7 +220,7 @@ macro_rules! exec_authorize_inject {
         let agents = diesel::sql_query($sql.find_agent)
             .bind::<Text, _>($tok_hash)
             .load::<AgentRow>($conn)
-            .map_err(ToString::to_string)?;
+            .map_err(|e| e.to_string())?;
 
         let Some(agent) = agents.into_iter().next() else {
             return Err(String::from("UNAUTHORIZED_AGENT"));
@@ -235,7 +235,7 @@ macro_rules! exec_authorize_inject {
             .bind::<Text, _>($field)
             .bind::<Text, _>($scope)
             .load::<GrantRow>($conn)
-            .map_err(ToString::to_string)?;
+            .map_err(|e| e.to_string())?;
 
         let active_grant = grants.into_iter().find(|g| g.revoked == 0 && g.expires_at_unix_ms > $now);
 
@@ -255,7 +255,7 @@ macro_rules! exec_authorize_inject {
             .bind::<Text, _>($item_id)
             .bind::<Text, _>(&agent.user_uuid)
             .load::<CipherDataRow>($conn)
-            .map_err(ToString::to_string)?;
+            .map_err(|e| e.to_string())?;
 
         let Some(cipher) = ciphers.into_iter().next() else {
             return Err(String::from("CIPHER_NOT_FOUND"));
@@ -270,7 +270,7 @@ macro_rules! exec_authorize_inject {
             .bind::<Text, _>($scope)
             .bind::<BigInt, _>($now)
             .execute($conn)
-            .map_err(ToString::to_string)?;
+            .map_err(|e| e.to_string())?;
 
         Ok((grant.id, cipher.data))
     }};
