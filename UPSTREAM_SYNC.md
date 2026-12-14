@@ -12,7 +12,7 @@ licensed strictly under **AGPL-3.0-only** per `ADR-19`.
   cipher blob**. The server never decrypts vault secrets.
 
 ## Upstream Patch Footprint (3 minimal hooks + 2 additive items)
-1. `migrations/sqlite/2026-12-13-000000_create_agentic_tables/` — additive `agent`, `agent_grant`, `agentic_event` tables.
+1. `migrations/{sqlite,mysql,postgresql}/2026-12-13-000000_create_agentic_tables/` — additive `agent`, `agent_grant`, `agentic_event` tables across all upstream DB backends.
 2. `src/api/agentic.rs` — self-contained Rocket module (loopback bind guard, anti-DNS-rebinding `Host` guard, grant CRUD, `authorize-inject`).
 3. `src/api/mod.rs` — exports `pub mod agentic;` and `agentic_routes`.
 4. `src/main.rs` — enforces `enforce_loopback_bind(config.address)?` at startup and mounts `/api/agentic`.
